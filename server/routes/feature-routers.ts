@@ -1,4 +1,6 @@
 import type { Router } from 'express';
+import { emailRouter } from './email.routes.js';
+import { googleAuthRouter } from './google-auth.routes.js';
 
 /**
  * Feature routers contributed by installed platform snippets. Mounted in
@@ -8,5 +10,7 @@ import type { Router } from 'express';
  * Default (no snippets): empty.
  */
 export const featureRouters: Array<{ basePath: string; router: Router }> = [
+  { basePath: '/api/auth', router: googleAuthRouter },
+  { basePath: '/api/email', router: emailRouter },
   // @octiq-feature-routers
 ];

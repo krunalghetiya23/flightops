@@ -17,6 +17,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  googleLogin: (token: string) => Promise<void>;
   // @octiq-auth-context-type
   changePassword: (email: string, currentPassword: string, newPassword: string) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
@@ -84,6 +85,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }
 
+  async function googleLogin(token: string) {
+    const res = await apiFetch('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error ?? 'Google login failed');
+    }
+    const data: AuthResponse = await res.json();
+    setTokens(data.accessToken, data.refreshToken);
+    setUser(data.user);
+  }
+
   // @octiq-auth-context-methods
 
   function logout() {
@@ -92,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, changePassword, register, logout /* @octiq-auth-context-value */ }}>
+    <AuthContext.Provider value={{ user, loading, login, changePassword, register, logout, googleLogin /* @octiq-auth-context-value */ }}>
       {children}
     </AuthContext.Provider>
   );

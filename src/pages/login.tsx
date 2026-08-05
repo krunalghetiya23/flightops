@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/auth-context';
+import { useGoogleLogin } from '../hooks/use-google-login';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -11,6 +12,18 @@ export default function LoginPage() {
   const [mustChangePassword, setMustChangePassword] = useState(false);
   const { login, changePassword } = useAuth();
   const navigate = useNavigate();
+
+  const startGoogleLogin = useGoogleLogin();
+
+  async function handleGoogle() {
+    setError('');
+    try {
+      await startGoogleLogin();
+      navigate('/');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Google login failed');
+    }
+  }
 
   // @octiq-login-extensions
 
@@ -65,6 +78,18 @@ export default function LoginPage() {
           {mustChangePassword ? 'Set a new password' : 'Login'}
         </h1>
         {error && <p className="text-red-500 text-sm">{error}</p>}
+        {import.meta.env.VITE_OAUTH_GOOGLE === 'true' && !mustChangePassword && (
+          <>
+            <button
+              type="button"
+              onClick={handleGoogle}
+              className="w-full border border-input py-2 rounded-md flex items-center justify-center gap-2 hover:bg-accent"
+            >
+              <span className="font-medium">Continue with Google</span>
+            </button>
+            <div className="text-center text-xs text-muted-foreground">OR</div>
+          </>
+        )}
         {/* @octiq-login-providers */}
         <input
           type="email"
